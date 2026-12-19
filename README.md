@@ -1,12 +1,12 @@
-# Agentic Spring Boot Starter Kit (`ub-mode` + OpenCode)
+# Agentic Spring Boot Starter Kit
 
-Plantilla **"llave en mano"** para desarrollar backends en **Spring Boot 4** con un equipo multiagente coordinado por **OpenCode**, bajo **Clean Architecture**, **TDD** y barreras de calidad que **hacen fallar el build** (`ub-mode`, Robert C. Martin).
+Plantilla **"llave en mano"** para desarrollar backends en **Spring Boot 4** con un equipo multiagente coordinado por **OpenCode**, bajo **Clean Architecture**, **TDD** y barreras de calidad que **hacen fallar el build**.
 
 ---
 
 ## 📌 Propósito y relación con `ub-mode`
 
-Este repositorio **no reemplaza la especificación `ub-mode` original**: implementa y automatiza sus principios en una arquitectura multiagente.
+Inspirado en [`ub-mode`](https://github.com/unclebob/ub-mode) de Robert C. Martin. Este kit es una **adaptación independiente**: **no es una versión oficial** ni cuenta con el aval de su autor. Toma sus ideas (TDD primero y barreras de calidad deterministas) y las implementa con herramientas del ecosistema Java; no incluye ni redistribuye su contenido ni sus herramientas propias.
 
 `ub-mode` guía normalmente a un único agente con directivas de prompt. Esta plantilla reparte el trabajo en **4 roles** con **permisos asimétricos de escritura** (aplicados por OpenCode, no solo pedidos en el prompt) y delega el juicio de calidad a **Maven**: un único comando, `./mvnw -B verify`, que falla si cualquier barrera no se cumple.
 
@@ -25,12 +25,12 @@ Este repositorio **no reemplaza la especificación `ub-mode` original**: impleme
 
 Los modelos se cambian en el frontmatter de cada `.opencode/agents/*.md`.
 
-### 🛡️ Barreras por permisos (reemplaza al antiguo hook en Python)
+### 🛡️ Barreras por permisos
 
 Cada agente declara `permission` en su frontmatter con la sintaxis nativa de OpenCode (regla por patrón, gana la última coincidencia):
 
 - El **tester** no puede editar nada fuera de `src/test/**`.
-- El **implementer** no puede editar tests ni archivos de gobierno (`pom.xml`, `config/**`, `opencode.jsonc`, `.opencode/**`, `AGENTS.md`). Por eso no puede "hacer trampa" ni bajando umbrales ni editando tests.
+- El **implementer** no puede editar tests ni archivos de gobierno (`pom.xml`, `config/**`, `opencode.jsonc`, `.opencode/**`, `AGENTS.md`). Por eso no puede hacer trampa, ni bajando umbrales ni editando tests.
 - El **reviewer** y el **orquestador** no pueden editar.
 - `bash` es una lista blanca (`mvn`, `git` de lectura). `git commit`/`git push`, lectura de `.env` y acceso a directorios externos están denegados globalmente en `opencode.jsonc`.
 
@@ -78,7 +78,7 @@ Un solo comando los ejecuta, de más rápido a más lento:
 | Arquitectura | ArchUnit | capas, dominio puro, sin `@Autowired` en campos | `ArchitectureTest.java` |
 | Calidad de los tests | PIT (mutation testing) | ≥ 70% de mutantes muertos | `pom.xml` (`quality.pit.*`) |
 
-> **CRAP no se calcula.** La versión anterior lo atribuía a SpotBugs, que no lo mide. Se reemplaza por complejidad ciclomática (PMD) más mutación (PIT), que miden lo mismo con herramientas reales.
+> **Nota:** el índice CRAP no se calcula. Se cubre con complejidad ciclomática (PMD), cobertura (JaCoCo) y mutación (PIT).
 
 El detalle de cada umbral y la razón de las exclusiones están comentados en los propios archivos. **Solo un humano los modifica.**
 
@@ -86,13 +86,23 @@ El detalle de cada umbral y la razón de las exclusiones están comentados en lo
 
 ## 🚀 Inicio rápido
 
-**Requisitos:** JDK 17+, OpenCode 1.x (`opencode --version`; la sintaxis de permisos de este kit es la de V1), y una clave de DeepSeek.
+**Requisitos:** JDK 17+, **OpenCode 1.x** (validado con 1.19.6: `npm install -g opencode-ai@1.19.6`) y una clave de DeepSeek.
 
-### 1. Copiar la plantilla
+### 1. Crear tu proyecto desde la plantilla
+
+**Opción A — plantilla de GitHub (recomendada).** En la página del repo, pulsa **Use this template → Create a new repository** y clona tu nuevo repo:
 
 ```powershell
-Copy-Item -Recurse ..\agentic-springboot-starter ..\backend-libreria
-cd ..\backend-libreria
+git clone https://github.com/<tu-usuario>/backend-libreria.git
+cd backend-libreria
+```
+
+**Opción B — clonar y desvincular.** Tu proyecto nace sin el historial del kit:
+
+```powershell
+git clone https://github.com/arejmaci/agentic-springboot-starter.git backend-libreria
+cd backend-libreria
+Remove-Item -Recurse -Force .git
 git init
 git add .
 git commit -m "chore: initial setup from agentic-springboot-starter template"
@@ -144,10 +154,10 @@ Haz estas pruebas una vez por proyecto. Si alguna no se comporta como se indica,
 
 ## ⚠️ Limitaciones conocidas
 
+- El kit está validado con OpenCode 1.x (1.19.6). La línea 2.x aún no está soportada.
 - Los permisos de OpenCode y la lista blanca de `bash` reducen mucho el riesgo, pero un plugin de Maven puede escribir archivos. Por eso el **CI** y la revisión del `git diff` por un humano siguen siendo la última barrera.
 - Las pruebas usan H2. Si producción usa otra base, agrega Testcontainers para los tests de persistencia.
 - PIT hace lento el `verify` completo en proyectos grandes. Si es un problema, itera con `-DskipMutation` y deja la mutación para el CI.
-- El diagrama PNG anterior (`docs/flow-diagram.png`) quedó obsoleto con estos cambios y se reemplazó por el diagrama Mermaid de arriba.
 
 ---
 
