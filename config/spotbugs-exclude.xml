@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Filtro de exclusión de SpotBugs. Solo lo modifica un humano.
+
+  EI_EXPOSE_REP2: se dispara cuando un constructor guarda una referencia a un objeto mutable recibido.
+  En Spring esto describe la inyección por constructor de beans (patrón requerido por AGENTS.md),
+  por lo que genera falsos positivos constantes y bucles inútiles entre reviewer e implementer.
+-->
+<FindBugsFilter>
+    <Match>
+        <Bug pattern="EI_EXPOSE_REP2"/>
+    </Match>
+</FindBugsFilter>

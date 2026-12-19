@@ -1,0 +1,25 @@
+# Archivos de compilación de Java / Spring Boot
+target/
+*.class
+*.jar
+*.war
+
+# El wrapper de Maven necesita su jar si se genera con distributionType=bin
+!.mvn/wrapper/maven-wrapper.jar
+
+# Archivos de configuración de IDEs
+.idea/
+*.iml
+.vscode/
+
+# SEGURIDAD: Credenciales y variables de entorno (¡Muy importante!)
+*.env
+.env
+.env.*
+!.env.example
+application-secrets.yml
+application-local.yml
+
+# Archivos temporales o logs de OpenCode
+.opencode/logs/
+.opencode/scratch/

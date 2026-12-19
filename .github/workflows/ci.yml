@@ -1,0 +1,44 @@
+name: CI                              # nombre que aparece en la pestaña Actions
+
+on:
+  push:
+    branches: [main]                  # se dispara al subir a main
+  pull_request:                       # y en cada Pull Request
+
+permissions:
+  contents: read                      # el workflow solo puede LEER el repo (mínimo privilegio)
+
+concurrency:
+  group: ci-${{ github.ref }}         # una ejecución por rama a la vez
+  cancel-in-progress: true            # si subes otro commit, cancela la anterior
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest            # máquina Ubuntu limpia
+    timeout-minutes: 20               # si se cuelga, se corta a los 20 min
+    steps:
+      - uses: actions/checkout@v7     # descarga el repo
+
+      - uses: actions/setup-java@v6   # instala Java
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven                # cachea ~/.m2 entre ejecuciones
+
+      - name: Quality gates
+        run: |
+          chmod +x mvnw
+          ./mvnw -B verify            # el juez: si falla, el job queda rojo
+
+      - name: Upload quality reports
+        if: always()                  # corre aunque el paso anterior haya fallado
+        uses: actions/upload-artifact@v7
+        with:
+          name: quality-reports
+          path: |
+            target/site/jacoco
+            target/pit-reports
+            target/pmd.xml
+            target/cpd.xml
+            target/spotbugsXml.xml
+          if-no-files-found: ignore
