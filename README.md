@@ -48,6 +48,7 @@ flowchart TD
     O -->|"3. RED"| T["🧪 Tester<br/>deepseek-flash<br/>solo src/test"]
     T -->|"tests fallan por la razón correcta"| O
     O -->|"4. GREEN"| I
+    I -->|"tests pasan"| O
     O -->|"5. AUDIT"| R["🔍 Reviewer<br/>deepseek-v4-pro<br/>solo lectura"]
     R --> G{{"./mvnw -B verify<br/>Quality Gates"}}
     G -->|"APROBADO"| O
